@@ -206,7 +206,9 @@ function atender(ws, m) {
             if (sala.modo === 'carrera') {
                 // carrera: cada uno apuesta lo suyo y todos (menos el anfitrión, que es quien arranca) confirman
                 if (n < 2) return enviar(ws, { t: 'error', motivo: 'La carrera necesita al menos 2 jugadores' });
-                const falta = [...sala.jugadores.values()].find(j => j.id !== sala.anfitrion && !j.listo);
+                // (solo desde la sala: en "volver a competir" y en la pista siguiente de la copa ya
+                //  confirmaron antes, y aquí no pueden marcarse listos porque la partida sigue empezada)
+                const falta = !sala.empezada && [...sala.jugadores.values()].find(j => j.id !== sala.anfitrion && !j.listo);
                 if (falta) return enviar(ws, { t: 'error', motivo: `${falta.nombre} todavía no está listo` });
             }
             // carrera y noche: cada uno apuesta lo suyo
